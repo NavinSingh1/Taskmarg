@@ -1,0 +1,48 @@
+const PATHS = {
+  home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z',
+  check: 'M5 12.5l4.5 4.5L19 7.5',
+  inbox: 'M4 13l3-8h10l3 8v6H4zM4 13h5l1.5 3h3L15 13h5',
+  folder: 'M3 6h6l2 2h10v11H3z',
+  chart: 'M4 20V4M4 20h16M8 16v-4M12.5 16V8M17 16v-6',
+  people: 'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 4.5a3.5 3.5 0 010 6M18 14.5c2 .8 3.2 2.6 3.5 5.5',
+  gear: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 9.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM9 19.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z',
+  chat: 'M4 5h16v11H11l-4 4v-4H4zM8 9.5h8M8 12.5h5',
+  horn: 'M4 10v4h3l8 4V6l-8 4zM18 9.5a4 4 0 010 5',
+  send: 'M4 12l16-8-5 16-3.5-6.5z',
+  plus: 'M12 5v14M5 12h14',
+  search: 'M10.5 17a6.5 6.5 0 100-13 6.5 6.5 0 000 13zM15.5 15.5L20 20',
+  x: 'M6 6l12 12M18 6L6 18',
+  menu: 'M4 7h16M4 12h16M4 17h16',
+  comment: 'M4 5h16v11H11l-4 4v-4H4z',
+  list: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',
+  moon: 'M20 14A8 8 0 0110 4a8 8 0 1010 10z',
+  lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 017 0v3',
+  trash: 'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13',
+  file: 'M6 3h8l4 4v14H6zM14 3v4h4',
+  clock: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3.5 2',
+  calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
+  left: 'M15 5l-7 7 7 7',
+  right: 'M9 5l7 7-7 7',
+  out: 'M10 4H5v16h5M14 8l4 4-4 4M18 12H9',
+  clip: 'M20 11.5l-8 8a5 5 0 01-7-7l8.5-8.5a3.4 3.4 0 014.8 4.8L10 17a1.7 1.7 0 01-2.4-2.4l7.5-7.5',
+  down: 'M12 4v11M7 11l5 5 5-5M5 20h14',
+  swap: 'M8 9l4-4 4 4M8 15l4 4 4-4',
+  filter: 'M4 5h16l-6 8v6l-4-2v-4z',
+  play: 'M8 5.5v13l11-6.5z',
+  pause: 'M8 5v14M16 5v14',
+  smile: 'M12 21a9 9 0 100-18 9 9 0 000 18zM8.5 14.5c.9 1.2 2.1 1.8 3.5 1.8s2.6-.6 3.5-1.8M9 9.5h.01M15 9.5h.01',
+  reply: 'M10 7l-5 5 5 5M5 12h9a5 5 0 015 5v1',
+  dots: 'M6 11.3a.7.7 0 100 1.4.7.7 0 000-1.4zM12 11.3a.7.7 0 100 1.4.7.7 0 000-1.4zM18 11.3a.7.7 0 100 1.4.7.7 0 000-1.4z',
+  pin: 'M9 4h6l-1 6 3 3H7l3-3zM12 13v7',
+  edit: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3',
+  mic: 'M12 4a2.5 2.5 0 00-2.5 2.5v5a2.5 2.5 0 005 0v-5A2.5 2.5 0 0012 4zM6.5 11.5a5.5 5.5 0 0011 0M12 17v3',
+  video: 'M4 7h11v10H4zM15 11l5-3v8l-5-3',
+  mute: 'M3 10v4h3l7 4V6l-7 4zM17 10l4 4M21 10l-4 4',
+  spark: 'M12 4l2 6 6 2-6 2-2 6-2-6-6-2 6-2z',
+} as const;
+export type IconName = keyof typeof PATHS;
+
+/** Line icons drawn on a 24 by 24 grid. They are decoration, so the text or aria-label beside them carries the meaning. */
+export const Icon = ({ name }: { name: IconName }) => (
+  <svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><path d={PATHS[name]} /></svg>
+);

@@ -1,0 +1,528 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  EMPLOYEE
+  HR
+  TEAM_LEAD
+  MANAGER
+  ADMIN
+  FOUNDER
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  IN_REVIEW
+  DONE
+}
+
+enum Plan {
+  FREE
+  PRO
+  BUSINESS
+}
+
+enum ChannelType {
+  ANNOUNCEMENTS
+  GENERAL
+  PROJECT
+  DIRECT
+  GROUP
+}
+
+// ---------- Login (Better Auth) ----------
+
+model User {
+  id            String   @id
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  sessions      Session[]
+  accounts      Account[]
+  memberships   Membership[]
+  assignedTasks Task[]          @relation("assignee")
+  comments      Comment[]
+  messages      Message[]
+  attachments   Attachment[]
+  activities    Activity[]
+  notifications Notification[]  @relation("recipient")
+  notified      Notification[]  @relation("actor")
+  ledProjects   Project[]
+  projectLinks  ProjectMember[]
+  channelReads  ChannelRead[]
+  groupLinks    ChannelMember[]
+  reactions     MessageReaction[]
+  savedFilters  SavedFilter[]
+  attendance    Attendance[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  token     String   @unique
+  userId    String
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ---------- Workspaces and people ----------
+
+model Workspace {
+  id              String   @id @default(uuid(7))
+  name            String
+  plan            Plan     @default(FREE)
+  isDemo          Boolean  @default(false)
+  /// Organization details, filled in by the admin at setup and editable in Settings.
+  industry        String   @default("")
+  teamSize        String   @default("")
+  country         String   @default("")
+  website         String   @default("")
+  phone           String   @default("")
+  address         String   @default("")
+  slackWebhookUrl String?
+  createdAt       DateTime @default(now())
+
+  memberships  Membership[]
+  invitations  Invitation[]
+  projects     Project[]
+  tasks        Task[]
+  channels     Channel[]
+  subscription Subscription?
+  attendance   Attendance[]
+
+  @@map("workspace")
+}
+
+model Membership {
+  workspaceId String
+  userId      String
+  role        Role      @default(EMPLOYEE)
+  jobTitle    String    @default("")
+  color       String    @default("#52606D")
+  prefs       Json      @default("{}")
+  createdAt   DateTime  @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([workspaceId, userId])
+  @@index([userId])
+  @@map("membership")
+}
+
+model Invitation {
+  id          String    @id @default(uuid(7))
+  workspaceId String
+  email       String
+  name        String    @default("")
+  role        Role
+  jobTitle    String    @default("")
+  tokenHash   String    @unique
+  invitedById String
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, email])
+  @@map("invitation")
+}
+
+// ---------- Projects and tasks ----------
+
+model Project {
+  id          String   @id @default(uuid(7))
+  workspaceId String
+  key         String
+  name        String
+  about       String   @default("")
+  color       String
+  isPrivate   Boolean  @default(false)
+  leadId      String?
+  taskCounter Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  workspace Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  lead      User?           @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  members   ProjectMember[]
+  tasks     Task[]
+  channel   Channel?
+
+  @@unique([workspaceId, key])
+  @@map("project")
+}
+
+model ProjectMember {
+  projectId String
+  userId    String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, userId])
+  @@index([userId])
+  @@map("project_member")
+}
+
+model Task {
+  id          String     @id @default(uuid(7))
+  workspaceId String
+  projectId   String
+  number      Int
+  title       String
+  description String     @default("")
+  status      TaskStatus @default(TODO)
+  priority    Int        @default(0)
+  label       String     @default("Planning")
+  startDate   DateTime   @db.Date
+  dueDate     DateTime   @db.Date
+  position    Float      @default(0)
+  version     Int        @default(1)
+  assigneeId  String?
+  dependsOnId String?
+  completedOn DateTime?  @db.Date
+  deletedAt   DateTime?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  workspace   Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  project     Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  assignee    User?        @relation("assignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  dependsOn   Task?        @relation("dependency", fields: [dependsOnId], references: [id], onDelete: SetNull)
+  dependents  Task[]       @relation("dependency")
+  steps       TaskStep[]
+  comments    Comment[]
+  attachments Attachment[]
+  activities  Activity[]
+
+  @@unique([projectId, number])
+  @@index([projectId, status, position])
+  @@index([workspaceId, assigneeId, dueDate])
+  @@map("task")
+}
+
+model TaskStep {
+  id       String  @id @default(uuid(7))
+  taskId   String
+  text     String
+  done     Boolean @default(false)
+  position Int     @default(0)
+  task     Task    @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId, position])
+  @@map("task_step")
+}
+
+model Comment {
+  id        String   @id @default(uuid(7))
+  taskId    String
+  authorId  String
+  body      String
+  createdAt DateTime @default(now())
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  files     Attachment[]
+
+  @@index([taskId, createdAt])
+  @@map("comment")
+}
+
+model Attachment {
+  id          String   @id @default(uuid(7))
+  workspaceId String
+  projectId   String
+  taskId      String
+  /// Set when the file was sent with a comment.
+  commentId   String?
+  uploaderId  String
+  fileName    String
+  mimeType    String
+  size        Int
+  storageKey  String   @unique
+  createdAt   DateTime @default(now())
+  task        Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  comment     Comment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  uploader    User     @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, createdAt])
+  @@index([commentId])
+  @@index([workspaceId])
+  @@map("attachment")
+}
+
+model Activity {
+  id          String   @id @default(uuid(7))
+  workspaceId String
+  projectId   String?
+  taskId      String?
+  actorId     String
+  text        String
+  createdAt   DateTime @default(now())
+  task        Task?    @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  actor       User     @relation(fields: [actorId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, createdAt])
+  @@index([taskId])
+  @@map("activity")
+}
+
+model SavedFilter {
+  id          String   @id @default(uuid(7))
+  workspaceId String
+  userId      String
+  name        String
+  query       Json
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, userId])
+  @@map("saved_filter")
+}
+
+// ---------- Attendance ----------
+
+/// One working day of one person. The migration also has a partial unique index, so a person has at most one open entry per workspace.
+model Attendance {
+  id          String    @id @default(uuid(7))
+  workspaceId String
+  userId      String
+  /// The person's own calendar day when they clocked in.
+  day         DateTime  @db.Date
+  clockIn     DateTime  @default(now())
+  /// Empty while the person is working.
+  clockOut    DateTime?
+  /// End-of-day report, written when clocking out.
+  report      String    @default("")
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, clockIn])
+  @@index([workspaceId, userId, clockIn])
+  @@index([userId])
+  @@map("attendance")
+}
+
+// ---------- Notifications and chat ----------
+
+model Notification {
+  id          String    @id @default(uuid(7))
+  workspaceId String
+  userId      String
+  actorId     String?
+  type        String
+  text        String
+  taskId      String?
+  channelId   String?
+  readAt      DateTime?
+  createdAt   DateTime  @default(now())
+  user        User      @relation("recipient", fields: [userId], references: [id], onDelete: Cascade)
+  actor       User?     @relation("actor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, userId, createdAt])
+  @@map("notification")
+}
+
+model Channel {
+  id          String      @id @default(uuid(7))
+  workspaceId String
+  type        ChannelType
+  projectId   String?     @unique
+  /// Direct channels only: both user ids, sorted and joined with "~".
+  directKey   String?
+  /// Group conversations only: their name and who looks after them.
+  name        String      @default("")
+  ownerId     String?
+  createdAt   DateTime    @default(now())
+  workspace   Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  project     Project?    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  messages    Message[]
+  reads       ChannelRead[]
+  members     ChannelMember[]
+
+  @@unique([workspaceId, directKey])
+  @@map("channel")
+}
+
+model Message {
+  id        String    @id @default(uuid(7))
+  channelId String
+  authorId  String
+  body      String
+  removedAt DateTime?
+  editedAt  DateTime?
+  pinnedAt  DateTime?
+  /// The message this one answers, shown as a quote.
+  replyToId String?
+  /// The message whose thread this one belongs to. Thread messages are left out of the main conversation.
+  threadId  String?
+  /// The task that was made from this message.
+  taskId    String?
+  createdAt DateTime  @default(now())
+  replyTo   Message?  @relation("quote", fields: [replyToId], references: [id], onDelete: SetNull)
+  quotedBy  Message[] @relation("quote")
+  root      Message?  @relation("thread", fields: [threadId], references: [id], onDelete: Cascade)
+  thread    Message[] @relation("thread")
+  reactions MessageReaction[]
+  channel   Channel   @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  author    User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  files     MessageFile[]
+
+  @@index([channelId, createdAt])
+  @@index([threadId, createdAt])
+  @@index([replyToId])
+  @@map("message")
+}
+
+model MessageReaction {
+  messageId String
+  userId    String
+  emoji     String
+  createdAt DateTime @default(now())
+  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([messageId, userId, emoji])
+  @@map("message_reaction")
+}
+
+model MessageFile {
+  id          String   @id @default(uuid(7))
+  workspaceId String
+  messageId   String
+  fileName    String
+  mimeType    String
+  size        Int
+  storageKey  String   @unique
+  createdAt   DateTime @default(now())
+  message     Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@index([messageId])
+  @@index([workspaceId])
+  @@map("message_file")
+}
+
+model ChannelRead {
+  channelId String
+  userId    String
+  readAt    DateTime
+  muted     Boolean  @default(false)
+  channel   Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([channelId, userId])
+  @@map("channel_read")
+}
+
+/// People in a group conversation. Other channels work out their audience from the workspace or project.
+model ChannelMember {
+  channelId String
+  userId    String
+  createdAt DateTime @default(now())
+  channel   Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([channelId, userId])
+  @@index([userId])
+  @@map("channel_member")
+}
+
+// ---------- Billing and audit ----------
+
+model Subscription {
+  workspaceId            String    @id
+  provider               String
+  providerSubscriptionId String?   @unique
+  plan                   Plan
+  yearly                 Boolean   @default(false)
+  seats                  Int
+  status                 String
+  currentPeriodEnd       DateTime?
+  updatedAt              DateTime  @updatedAt
+  workspace              Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@map("subscription")
+}
+
+model Invoice {
+  id          String   @id
+  workspaceId String
+  amountCents Int
+  currency    String
+  status      String
+  issuedAt    DateTime @default(now())
+
+  @@index([workspaceId, issuedAt])
+  @@map("invoice")
+}
+
+/// Provider event ids already handled, so a repeated webhook changes nothing.
+model WebhookEvent {
+  id         String   @id
+  provider   String
+  receivedAt DateTime @default(now())
+
+  @@map("webhook_event")
+}
+
+model AuditLog {
+  id          String   @id @default(uuid(7))
+  workspaceId String
+  actorId     String
+  actorName   String
+  action      String
+  detail      String   @default("")
+  createdAt   DateTime @default(now())
+
+  @@index([workspaceId, createdAt])
+  @@map("audit_log")
+}

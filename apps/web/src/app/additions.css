@@ -1,0 +1,391 @@
+/* Parts the approved design did not have yet: loading, errors, menus, uploads and paging. They use the same variables. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal }
+.tip { white-space: normal }
+[hidden] { display: none !important }
+
+.sk { display: block; border-radius: 6px; background: var(--sunk); animation: breathe 1.2s ease-in-out infinite alternate }
+@keyframes breathe { to { opacity: .45 } }
+.err { color: var(--late); font-weight: 600; font-size: 13.5px }
+.in[aria-invalid=true] { border-color: var(--late) }
+
+.wsbox { position: relative }
+.wsbox .ws { width: 100% }
+.wsbox .ws:hover { background: var(--sunk) }
+.menu { position: absolute; inset: calc(100% + 6px) 0 auto; z-index: 30; background: var(--surface); border-radius: 10px; padding: 6px; display: grid; gap: 2px; box-shadow: var(--shadow), 0 0 0 1px var(--line); animation: pop .2s var(--ease) }
+.menu a, .menu button { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 3px 10px 1px; border-radius: 7px; width: 100%; font-weight: 600 }
+.menu a:hover, .menu button:hover { background: var(--ground) }
+
+.chips { display: flex; gap: 7px; flex-wrap: wrap; margin: -6px 0 16px; align-items: center }
+.chip { display: inline-flex; align-items: center; border: 1px solid var(--line2); border-radius: 16px; font-size: 13.5px; font-weight: 600; background: var(--surface) }
+.chip button { padding: 5px 4px 3px 12px }
+.chip button + button { padding: 8px 9px 7px 4px; color: var(--ink2) }
+.chip .ico { width: 12px; height: 12px }
+
+.sortable { font: inherit; font-weight: 650; display: inline-flex; gap: 5px; align-items: center }
+.sortable:hover { color: var(--ink) }
+.sortable i { font-style: normal; font-size: 11px }
+.pages { display: flex; align-items: center; gap: 10px; padding: 12px 20px; border-top: 1px solid var(--line) }
+
+.filerow { display: flex; align-items: center; gap: 11px; padding: 6px 0 }
+.filerow a:hover { text-decoration: underline }
+.drop { display: flex; align-items: center; gap: 10px; border: 2px dashed var(--line2); border-radius: 10px; padding: 14px 16px 12px; cursor: pointer; color: var(--ink2); font-weight: 600; width: 100%; transition: background .15s, border-color .15s }
+.drop:hover, .drop.over { border-color: var(--accent); background: var(--tint); color: var(--ink) }
+
+.testmode { display: flex; gap: 10px; align-items: center; background: var(--sun); color: #10133A; font-weight: 650; border-radius: 10px; padding: 12px 16px 9px }
+.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: 6px 20px 22px }
+.plans > div { border: 1px solid var(--line2); border-radius: 10px; padding: 18px 18px 16px; display: grid; gap: 12px; align-content: space-between }
+.plans > .on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent) }
+.plans li { display: flex; gap: 8px; font-size: 14px; padding: 2px 0 }
+.linkbox { display: flex; gap: 9px }
+.offline { background: var(--sun); color: #10133A; font-weight: 650; text-align: center; padding: 9px 16px 6px }
+.swatches { display: flex; gap: 9px; flex-wrap: wrap }
+.swatches label { width: 34px; height: 34px; border-radius: 9px; background: var(--c); cursor: pointer; position: relative }
+.swatches input { position: absolute; opacity: 0; inset: 0 }
+.swatches label:has(:checked) { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--ink) }
+.swatches label:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px }
+.card { cursor: pointer; user-select: none; -webkit-user-select: none }
+.card.lift { box-shadow: 0 18px 40px rgba(18, 24, 34, .28); rotate: 1.5deg; cursor: grabbing }
+.card.gapbefore { box-shadow: 0 -4px 0 var(--accent) }
+.heroart { min-height: 660px }
+.steps li .del { opacity: 0; margin-left: auto; padding: 6px; color: var(--ink2) }
+.steps li:hover .del, .steps li .del:focus-visible { opacity: 1 }
+.steps li .del .ico, .top .del .ico { width: 15px; height: 15px }
+.offer { font-weight: 700; text-decoration: underline; text-underline-offset: 3px }
+.table-tight td, .table-tight th { padding-block: 9px 6px; font-size: 14px }
+@media (hover: none) { .steps li .del { opacity: .55 } }
+@media (max-width: 800px) { .plans { grid-template-columns: minmax(0, 1fr); padding-inline: 16px } .heroart { min-height: 580px } .pages { padding: 10px 16px } }
+html { scroll-behavior: smooth }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
+.still *, .still *::before, .still *::after { animation-play-state: paused !important }
+.chat.onepane { grid-template-columns: minmax(0, 1fr) }
+.chat.onepane .clist { border: 0 }
+.find { white-space: nowrap; overflow: hidden }
+@media (max-width: 1000px) { .bar { padding-inline: 20px } .find kbd { display: none } }
+.scroll { position: relative }
+.win { color: var(--ink) }
+
+/* Profile menu at the top right of the app */
+.profbox { position: relative; margin-left: 6px }
+.profbtn { display: grid; place-items: center; border-radius: 50%; padding: 2px }
+.profbtn:hover, .profbtn[aria-expanded=true] { box-shadow: 0 0 0 3px var(--tint) }
+.profmenu { inset: calc(100% + 8px) 0 auto auto; width: 270px; z-index: 40 }
+.profhead { display: flex; gap: 12px; align-items: center; padding: 10px 10px 12px; margin-bottom: 4px; border-bottom: 1px solid var(--line) }
+.profhead .tag { margin-top: 5px }
+.profmenu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0 }
+.profmenu .danger { color: var(--late) }
+.mtop .profmenu button { width: 100%; height: auto; display: flex }
+.mtop .profbtn { width: 44px; height: 44px; display: grid }
+
+/* Light or dark switch in the website's top bar */
+.top .themebtn { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50% }
+.top .themebtn:hover { background: color-mix(in srgb, currentColor 12%, transparent) }
+
+/* Chat fills the whole area beside the sidebar and under the top bar */
+@media (min-width: 801px) {
+  .page:has(.chat) { padding: 1px; max-width: none }
+  .chat { border-radius: 0; height: calc(100dvh - 66px - 2px); min-height: 420px }
+  .content:has(.offline) .chat { height: calc(100dvh - 66px - 40px - 2px) }
+}
+
+/* Files and emoji in chat messages and task comments */
+.composewrap { display: grid }
+.room .compose { padding-bottom: 14px }
+.compose { align-items: center }
+.compose .in { flex: 1; min-width: 0 }
+.picked { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 6px 20px 4px }
+.gap .picked, .dr .picked { padding: 0 }
+.picked li { display: flex; align-items: center; gap: 9px; max-width: 240px; padding: 5px 4px 5px 6px; border-radius: 9px; background: var(--ground); box-shadow: 0 0 0 1px var(--line); line-height: 1.25 }
+.picked img, .picked .ficon { width: 36px; height: 36px; border-radius: 6px; object-fit: cover; flex: none; display: grid; place-items: center; background: var(--surface) }
+.picked .btn.icon { width: 30px; height: 30px; flex: none }
+.sent { display: grid; gap: 6px; margin-top: 6px; justify-items: start }
+.msg.me .sent { justify-items: end }
+.sent .pics { display: flex; flex-wrap: wrap; gap: 6px }
+.msg.me .sent .pics { justify-content: flex-end }
+.sent .pics img { display: block; max-width: 240px; max-height: 200px; border-radius: 10px; object-fit: cover; box-shadow: 0 0 0 1px var(--line); background: var(--ground) }
+.fchip { display: inline-flex; align-items: center; gap: 9px; max-width: 320px; padding: 8px 12px 6px; border-radius: 10px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); font-weight: 600 }
+.fchip:hover { box-shadow: 0 0 0 1px var(--accent) }
+.fchip .ico { flex: none }
+.emojibox { position: relative }
+.emojis { position: absolute; bottom: calc(100% + 8px); left: 0; z-index: 40; display: grid; grid-template-columns: repeat(8, 34px); gap: 2px; padding: 8px; background: var(--surface); border-radius: 12px; box-shadow: var(--shadow), 0 0 0 1px var(--line); animation: pop .2s var(--ease) }
+.emojis button { width: 34px; height: 34px; border-radius: 7px; font-size: 20px; line-height: 1; display: grid; place-items: center }
+.emojis button:hover { background: var(--ground) }
+@media (max-width: 800px) { .picked { padding-inline: 12px } .sent .pics img { max-width: 180px } .emojis { grid-template-columns: repeat(6, 34px) } }
+
+/* Role cards on the website: the "Open as" links line up at the bottom of every card */
+.rolerow button { display: flex; flex-direction: column; align-items: flex-start; text-align: left }
+.rolerow em { margin-top: auto; padding-top: 8px }
+
+/* "See it in action": a tour of the app that plays like a video */
+.tour { display: grid; gap: 14px }
+.tourwin { height: 500px; animation: none }
+.tourwin .contents { height: calc(100% - 36px); animation: tourfade .5s var(--ease) }
+.tourwin .page > * { animation: rise .45s var(--ease) backwards }
+.tourin { animation: tourpop .45s var(--ease) backwards }
+.tourping { position: absolute; right: 24px; top: 112px; z-index: 8; display: flex; gap: 10px; align-items: center; background: #10133A; color: #fff; font-weight: 600; border-radius: 10px; padding: 12px 16px 10px; box-shadow: var(--shadow); animation: tourping 1.8s var(--ease) both }
+.tourping .ico { background: #00A36F; border-radius: 50%; padding: 4px; width: 22px; height: 22px; stroke-width: 3 }
+.tourcap { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 9; width: min(640px, calc(100% - 32px)); display: flex; gap: 12px; align-items: flex-start; padding: 14px 18px 12px; border-radius: 14px; background: rgba(16, 19, 58, .92); color: #fff; box-shadow: var(--shadow); backdrop-filter: blur(6px); animation: tourcap .6s var(--ease) backwards }
+.tourcap .tag { background: var(--c); color: #fff; margin-left: 4px }
+.tourcap p { margin-top: 4px; color: rgba(255, 255, 255, .85); font-size: 14.5px; line-height: 1.45 }
+.tourbar { display: flex; gap: 12px; align-items: stretch }
+.tourbar > .btn { width: 52px; height: auto; border-radius: 12px; background: var(--surface); box-shadow: 0 0 0 1px var(--line) }
+.tourbar ol { flex: 1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; list-style: none; margin: 0; padding: 0 }
+.tourbar ol button { position: relative; overflow: hidden; width: 100%; height: 100%; display: grid; gap: 2px; text-align: left; padding: 12px 12px 9px; border-radius: 12px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); line-height: 1.25 }
+.tourbar ol button b { font-size: 14px }
+.tourbar ol button span { color: var(--ink2) }
+.tourbar ol button[aria-current] { box-shadow: 0 0 0 2px var(--c) }
+.tourbar ol button .fill { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--c); transition-property: width; transition-timing-function: linear }
+.tourbar ol button > :not(.fill) { position: relative }
+.tourchat { display: flex; flex-direction: column; height: 330px; overflow: hidden }
+.tourchat > header { display: flex; gap: 12px; align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--line) }
+.tourchat .msgs { flex: 1; padding: 6px 20px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end }
+.tourchat .compose { padding-bottom: 16px }
+.tourchat .compose .in { flex: 1; color: var(--ink2); display: flex; align-items: center }
+.tourpaces { display: grid; gap: 16px }
+@keyframes tourfade { from { opacity: 0 } }
+@keyframes tourpop { from { opacity: 0; transform: translateY(10px) scale(.98) } }
+@keyframes tourcap { from { opacity: 0; transform: translate(-50%, 14px) } }
+@keyframes tourping { 0% { opacity: 0; transform: translateY(-10px) } 12%, 85% { opacity: 1; transform: none } 100% { opacity: 0; transform: translateY(-6px) } }
+@media (max-width: 1000px) { .tourbar ol { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
+@media (max-width: 800px) { .tourwin { height: 460px } .tourcap { bottom: 10px; padding: 10px 12px } .tourcap p { font-size: 13px } .tourping { top: 84px; right: 12px } .tourbar ol { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+@media (prefers-reduced-motion: reduce) { .tourin, .tourping, .tourcap, .tourwin .contents, .tourwin .page > * { animation: none } }
+
+/* Home page: every section eases in the first time it scrolls into view.
+   Starting positions sit in :where() so they never outweigh the finished state, .rv.seen. */
+.rv.seen { transition-delay: calc(var(--rv, 0) * 90ms) }
+.rv:where(.sec > h2) { transform: translateY(26px); clip-path: inset(0 0 100% 0) }
+.sec > h2.rv.seen { clip-path: inset(0 0 -20% 0); transition: opacity .6s, transform .8s var(--ease), clip-path .8s var(--ease) }
+.rv:where(.sec > .intro, .sec > .row) { transform: translateY(20px) }
+.sec > .intro.rv.seen, .sec > .row.rv.seen { transition-delay: .12s }
+.rv:where(.tabs) { transform: translateY(16px) }
+.rv:where(.split > div:first-child) { transform: translateX(-46px) }
+.rv:where(.split > div:last-child) { transform: translateX(46px) scale(.97) }
+.rv:where(.rolerow > button) { transform: translateY(36px) scale(.94) }
+.rolerow > button.rv.seen { transition: opacity .55s calc(var(--rv) * 110ms), transform .7s var(--ease) calc(var(--rv) * 110ms), background .2s }
+.rolerow > button.rv.seen:hover { transform: translateY(-4px); transition-delay: 0s }
+.rv:where(.tour) { transform: translateY(50px) scale(.96) }
+.tour.rv.seen { transition: opacity .7s, transform .9s var(--ease) }
+.rv:where(.tick) { transform: translateY(40px) rotate(-1deg) }
+.tick.rv.seen:hover { transform: translateY(-6px); transition-delay: 0s }
+.tick { transition: border-color .2s, transform .3s var(--ease) }
+.rv:where(details) { transform: translateX(-24px) }
+.rv:where(.cta) { transform: translateY(30px) scale(.97) }
+.rv:where(.fgrid > *) { transform: translateY(18px) }
+.bento > div.rv.seen:hover, .stage.rv.seen:hover { transform: translateY(-4px); transition-delay: 0s }
+
+/* The top of the home page arrives in order when the page opens */
+.hero .top > * { animation: rise .6s var(--ease) backwards }
+.hero .top > :nth-child(2) { animation-delay: .06s }
+.hero .top > :nth-child(n+3) { animation-delay: .12s }
+.say0 > h1 { animation: heroin .9s .15s var(--ease) backwards }
+.say0 > p { animation: rise .7s .32s var(--ease) backwards }
+.say0 > .row { animation: rise .7s .45s var(--ease) backwards }
+@keyframes heroin { from { opacity: 0; transform: translateY(30px) scale(.97); filter: blur(6px) } }
+@media (prefers-reduced-motion: reduce) {
+  .hero .top > *, .say0 > * { animation: none }
+}
+
+/* Home page pictures keep playing like short videos (only while motion is allowed) */
+.stage { position: relative }
+.stage .tourping { top: auto; bottom: 22px; right: 22px }
+.chat0 { display: grid; align-content: start }
+.chat0 .typing { padding: 4px 0 0 52px; min-height: 22px }
+.pic0 { display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; padding: 10px 14px 8px; border-radius: 10px; background: linear-gradient(135deg, #E4E7FF, #FFD0E3); font-weight: 600; font-size: 13px; box-shadow: 0 0 0 1px var(--line) }
+.quotes0 { min-height: 150px }
+@media (prefers-reduced-motion: no-preference) {
+  /* Progress you can trust: bars fill up, hold, and fill again */
+  .bento .b1 .ln > b { transform-origin: left; animation: barloop 7s var(--ease) infinite }
+  .bento .b1 .mp:nth-child(2) .ln > b { animation-delay: .25s }
+  .bento .b1 .mp:nth-child(3) .ln > b { animation-delay: .5s }
+  .bento .b1 .ln > i { animation: markpulse 1.8s ease-in-out infinite }
+  /* Balanced workloads: a wave runs over the week and overloaded days glow */
+  .bento .heat0 .cell { animation: cellwave 3.6s calc(var(--i) * 45ms) ease-in-out infinite }
+  .bento .heat0 .cell.over { animation: overglow 1.6s ease-in-out infinite }
+  /* Find anything: results show up after the word is typed, and the highlight walks down them */
+  .bento .find0 > div:not(:first-child) { animation: findres 5s infinite }
+  .bento .find0 > div.on { background: none }
+  .bento .find0 > div:nth-child(2) { animation-name: findres, findon1 }
+  .bento .find0 > div:nth-child(3) { animation-name: findres, findon2 }
+  /* The picture at the top: today's line and where each project stands breathe gently */
+  .heroart .netday { animation: daypulse 2.4s ease-in-out infinite }
+  .heroart .nt .now0 { animation: ringpulse 2.4s ease-out infinite }
+  .heroart .netrow:nth-child(odd) .nt .now0 { animation-delay: 1.2s }
+}
+@keyframes barloop { 0% { transform: scaleX(0); opacity: 1 } 28% { transform: scaleX(1) } 88% { transform: scaleX(1); opacity: 1 } 96%, 100% { transform: scaleX(1); opacity: 0 } }
+@keyframes markpulse { 50% { transform: scaleY(1.35) } }
+@keyframes cellwave { 0%, 60%, 100% { transform: none; filter: none } 20% { transform: translateY(-4px) scale(1.06); filter: brightness(1.08) } }
+@keyframes overglow { 50% { box-shadow: 0 0 0 4px rgba(207, 31, 54, .25); transform: scale(1.05) } }
+@keyframes findres { 0%, 26% { opacity: 0; transform: translateY(8px) } 32%, 88% { opacity: 1; transform: none } 94%, 100% { opacity: 0 } }
+@keyframes findon1 { 0%, 34%, 62%, 100% { background: transparent } 38%, 58% { background: #E4E7FF } }
+@keyframes findon2 { 0%, 62%, 90%, 100% { background: transparent } 66%, 86% { background: #E4E7FF } }
+@keyframes daypulse { 50% { filter: drop-shadow(0 0 6px rgba(39, 51, 230, .55)) } }
+@keyframes ringpulse { 0% { box-shadow: 0 0 0 2px var(--c), 0 0 0 2px color-mix(in srgb, var(--c) 50%, transparent) } 70%, 100% { box-shadow: 0 0 0 2px var(--c), 0 0 0 12px transparent } }
+/* The live chat picture times each message itself, so messages pop in at once when they arrive */
+.chatdemo.seen .chat0 .msg { animation: tourpop .45s var(--ease) backwards }
+@media (prefers-reduced-motion: reduce) { .chatdemo.seen .chat0 .msg { animation: none } }
+
+/* people in settings: on a phone the controls get their own row under the name */
+@media (max-width: 800px) { .line.who { flex-wrap: wrap; row-gap: 10px } .line.who > div { flex: 1 1 calc(100% - 60px); overflow-wrap: anywhere } }
+
+/* The phone menu opens from the left, under its button, and leaves a strip of the page to tap to close it */
+#drawer.navmenu { margin: 0 auto 0 0; width: min(320px, calc(100vw - 56px)) }
+#drawer.navmenu[open] { animation-name: inleft }
+@keyframes inleft { from { transform: translateX(-100%) } }
+@media (max-width: 800px) { .mtop { padding-left: 6px } }
+
+/* Chat: message tools, replies, threads, reactions, pins, voice messages, groups and search */
+.mtools { display: flex; align-self: center; flex: none }
+.msg:focus-within .mdel, .mdel[aria-expanded=true] { opacity: 1 }
+.floatmenu { position: fixed; inset: auto; margin: 0; border: 0; color: var(--ink); width: max-content; min-width: 210px; max-width: calc(100vw - 16px); overflow: auto; max-height: calc(100dvh - 16px) }
+.floatmenu .danger { color: var(--late) }
+.floatmenu .quick { display: flex; gap: 2px; padding-bottom: 4px; margin-bottom: 2px; border-bottom: 1px solid var(--line) }
+.floatmenu .quick button { width: 36px; min-height: 36px; padding: 0; justify-content: center; font-size: 19px; line-height: 1 }
+.quote { display: grid; width: 100%; text-align: left; margin: 0 0 6px; padding: 4px 10px 3px; border-radius: 6px; border-left: 3px solid var(--accent); background: var(--surface); color: var(--ink); font-size: 13.5px; line-height: 1.4; white-space: normal }
+.quote span { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; color: var(--ink2) }
+.msg.me .quote { border-left-color: #FFCB1F }
+.mlink { text-decoration: underline; text-underline-offset: 2px }
+.msg p.mnote { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 10px }
+.msg.me p.mnote { justify-content: flex-end }
+.mnote span { display: inline-flex; align-items: center; gap: 4px }
+.mnote span .ico { width: 13px; height: 13px }
+.reacts { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px }
+.msg.me .reacts { justify-content: flex-end }
+.reacts button { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 1px 9px 0; border-radius: 14px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); font-size: 14px; font-weight: 600 }
+.reacts button:hover { box-shadow: 0 0 0 1px var(--line2) }
+.reacts button[aria-pressed=true] { background: var(--tint); box-shadow: 0 0 0 1px var(--accent) }
+.threadlink { display: flex; width: fit-content; align-items: center; gap: 6px; margin-top: 4px; padding: 3px 4px 1px; border-radius: 6px; color: var(--accent); font-weight: 650; font-size: 14px }
+.msg.me .threadlink { margin-left: auto }
+.rootmsg .msg.me .threadlink { margin-left: 0 }
+.room.side .compose .hidem { display: none }
+.threadlink:hover { text-decoration: underline }
+.threadlink .ico { width: 15px; height: 15px }
+.msg.found .bubble, .msg.found .fchip { box-shadow: 0 0 0 3px #FFCB1F }
+.msg.editing { width: 100% }
+.msg.editing > div { flex: 1 }
+.editor { display: grid; gap: 8px }
+.editor .btn { min-height: 38px }
+.compose { align-items: flex-end }
+.compose textarea.in { min-height: 42px; max-height: 168px; resize: none; overflow: auto; line-height: 1.45 }
+.composewrap { position: relative }
+.replybar { display: flex; align-items: center; gap: 9px; margin: 2px 20px 6px; padding: 2px 4px 2px 12px; border-radius: 9px; background: var(--ground); font-size: 14.5px }
+.replybar .trunc { flex: 1; min-width: 0 }
+.replybar > .ico { color: var(--ink2); flex: none }
+.mentions { inset: auto auto calc(100% + 2px) 20px; width: min(340px, calc(100% - 40px)) }
+.mentions button.on { background: var(--ground) }
+.mentions .small { margin-left: auto; max-width: 45% }
+.recording { flex: 1; display: flex; align-items: center; gap: 10px; min-height: 42px; min-width: 0 }
+.recdot { width: 11px; height: 11px; border-radius: 50%; background: var(--late); animation: blipfade 1.2s infinite alternate; flex: none }
+@keyframes blipfade { to { opacity: .3 } }
+.sound { display: block; width: min(300px, 62vw); height: 42px }
+.playbtn { display: grid; place-items: center; width: 30px; height: 30px; margin: -3px 0; border-radius: 50%; background: var(--accent); color: var(--accentink); flex: none }
+.playbtn .ico { width: 16px; height: 16px }
+.roomtools { flex-wrap: nowrap; gap: 4px; flex: none }
+.roomtools .btn:not(.icon) { margin-right: 4px }
+.pins { border-bottom: 1px solid var(--line); font-size: 14.5px }
+.pinbar { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 3px 20px 1px; text-align: left; min-width: 0 }
+.pinbar:hover, .pins li > .trunc:hover { background: var(--ground) }
+.pinbar b { white-space: nowrap }
+.pinbar .ico { color: var(--accent); flex: none; width: 16px; height: 16px }
+.pins ul { list-style: none; margin: 0; padding: 0 12px 8px; max-height: 220px; overflow: auto }
+.pins li { display: flex; align-items: center; gap: 4px }
+.pins li > .trunc { flex: 1; min-width: 0; text-align: left; min-height: 38px; padding: 2px 8px 0; border-radius: 7px }
+.chat.withthread { grid-template-columns: 270px minmax(0, 1fr) minmax(320px, 380px) }
+.chat.withthread > * { grid-row: 1; min-height: 0 }
+.room.side { border-left: 1px solid var(--line); background: var(--surface) }
+.rootmsg { padding-bottom: 14px; margin-bottom: 6px; border-bottom: 1px solid var(--line) }
+.rootmsg .msg { max-width: 100%; margin: 0; flex-direction: row }
+.rootmsg .msg.me > div:not(.mtools), .rootmsg .msg.me p { text-align: left }
+/* Without room for three columns the thread lies over the conversation, which keeps its place underneath. */
+@media (max-width: 1499.98px) {
+  .chat.withthread { grid-template-columns: 270px minmax(0, 1fr) }
+  .chat.withthread > .room { grid-column: 2 }
+  .chat.withthread > .room:not(.side) { visibility: hidden }
+  .room.side { border-left: 0 }
+}
+.chat.onepane.withthread { grid-template-columns: minmax(0, 1fr) }
+.chat.onepane.withthread > .room { grid-column: 1 }
+.clist h2.withadd { display: flex; align-items: center; justify-content: space-between; padding-right: 4px }
+.withadd button { display: grid; place-items: center; width: 30px; height: 30px; margin: -6px 0; border-radius: 7px }
+.withadd button:hover { background: var(--ground); color: var(--ink) }
+.chatsearch { margin: 6px 10px 2px; width: calc(100% - 20px) }
+.clist a.foundmsg { display: grid; gap: 2px; padding: 8px 10px 6px; line-height: 1.35; overflow-wrap: anywhere }
+.foundnote { padding: 12px 10px }
+.mutedicon { color: var(--ink2); display: inline-flex }
+.mutedicon .ico { width: 15px; height: 15px }
+.count.quiet { background: var(--sunk); color: var(--ink2) }
+.pickpeople { border: 1px solid var(--line2); border-radius: 8px; padding: 6px 12px; margin: 0; max-height: 280px; overflow: auto }
+.pickpeople legend { font-weight: 650; padding: 0 4px }
+.pickpeople label { display: flex; align-items: center; gap: 10px; min-height: 42px; font-weight: 500; cursor: pointer }
+.pickpeople input { width: 18px; height: 18px; flex: none; accent-color: var(--accent) }
+@media (hover: none) { .mtools .wide { display: none } }
+@media (max-width: 800px) {
+  .replybar { margin-inline: 12px }
+  .mentions { left: 12px; width: calc(100% - 24px) }
+  .pinbar { padding-inline: 14px }
+  .compose { gap: 5px }
+  .compose textarea.in { min-height: 46px }
+  .floatmenu .quick button { width: 40px; min-height: 42px }
+  .recording .btn { padding-inline: 12px }
+  .mtools .wide { display: none }
+  .mtools .mdel { padding: 10px 4px }
+}
+@media (prefers-reduced-motion: reduce) { .recdot { animation: none } }
+
+/* Attendance: one row per working day. */
+.phoneonly { display: none }
+.clockout { border-color: var(--accent) }
+.shift { display: grid; grid-template-columns: minmax(150px, 210px) auto minmax(0, 1fr); gap: 12px 28px; align-items: start; padding: 16px 20px }
+.shift + .shift { border-top: 1px solid var(--line) }
+.shift dl { display: grid; grid-template-columns: repeat(3, minmax(88px, auto)); gap: 18px }
+.shift dt { font-size: 13.5px; color: var(--ink2) }
+.shift dd { font-weight: 650 }
+.eod p { white-space: pre-wrap; overflow-wrap: anywhere }
+@media (max-width: 1180px) {
+  .shift { grid-template-columns: minmax(0, 1fr) auto }
+  .shift .eod { grid-column: 1 / -1 }
+}
+@media (max-width: 800px) {
+  .phoneonly { display: inline-flex }
+  .shift { grid-template-columns: minmax(0, 1fr); padding-inline: 16px }
+  .shift dl { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px }
+}
+
+/* Website: the attendance section, a working day that plays through */
+.stage.attstage { background: #00835B; height: auto; padding-bottom: 44px }
+.stage.attstage > div { background: var(--surface); border-radius: 12px; height: auto; min-height: 448px; padding: 24px 28px }
+.att0 { --who: 190px; --sum: 72px; --gap: 24px }
+.atthead { gap: 10px; font-size: 22px; margin-bottom: 16px }
+.atthead .muted { font-size: 15px }
+.atthours { position: relative; height: 24px; margin: 0 calc(var(--sum) + var(--gap)) 0 calc(var(--who) + var(--gap)) }
+.atthours span { position: absolute; transform: translateX(-50%) }
+.attrow { display: grid; grid-template-columns: var(--who) minmax(0, 1fr) var(--sum); gap: 0 var(--gap); align-items: center; height: 80px; border-top: 1px solid var(--line) }
+.attwho { transition: opacity .4s; opacity: .45 }
+.attrow.here .attwho { opacity: 1 }
+.attwho > div { min-width: 0 }
+.attwho > div > * { display: block; white-space: nowrap }
+.atttrack { position: relative; height: 16px; border-radius: 8px; background: var(--sunk); overflow: hidden }
+.atttrack i { position: absolute; inset-block: 0; border-radius: 8px; background: var(--c); transition: width .33s linear }
+.atttrack i.on { animation: attlive 1.2s ease-in-out infinite alternate }
+@keyframes attlive { to { filter: brightness(1.25) } }
+.attday p { height: 22px; margin-top: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.attday p b { margin-right: 8px }
+.atttotal { text-align: right; white-space: nowrap }
+@media (max-width: 1000px) {
+  .stage.attstage > div { min-height: 672px }
+  .att0 { --who: 0px; --sum: 0px; --gap: 0px }
+  .atthead .muted { font-size: 13.5px }
+  .attrow { grid-template-columns: minmax(0, 1fr) auto; height: 142px; align-content: center; gap: 9px 10px }
+  .attday { grid-column: 1 / -1; grid-row: 2 }
+  .attday p { height: 44px; white-space: normal }
+}
+@media (max-width: 800px) { .stage.attstage { padding: 14px } .stage.attstage > div { padding: 16px 14px } }
+@media (max-width: 1180px) { .top nav a[href="#attendance"] { display: none } }
+@media (prefers-reduced-motion: reduce) { .atttrack i, .attwho { transition: none } }
+
+/* Website: pictures of the app slide by themselves to show what does not fit on a small screen (pan.ts) */
+.stage .board, .tourwin .board { scroll-snap-type: none; scrollbar-width: none }
+.stage .gantt { scrollbar-width: none }
+.win .bottom { display: none }
+@media (max-width: 800px) {
+  .tourwin .content { display: flex; flex-direction: column; height: 100% }
+  .tourwin .page { flex: 1; min-height: 0; overflow: hidden; padding-bottom: 180px } /* the end stops above the caption */
+}

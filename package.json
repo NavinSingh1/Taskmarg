@@ -1,0 +1,35 @@
+{
+  "name": "trestle",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Project management for teams: projects, tasks, live chat and six roles",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "setup": "node scripts/env.mjs && npm run build:shared && npm run db:generate && npm run db:migrate && npm run db:seed",
+    "dev": "npm run build:shared && concurrently -k -n api,web -c blue,magenta \"npm run dev -w @trestle/api\" \"npm run dev -w @trestle/web\"",
+    "build": "npm run build:shared && npm run db:generate && npm run build -w @trestle/api && npm run build -w @trestle/web",
+    "build:shared": "npm run build -w @trestle/shared",
+    "start": "concurrently -k -n api,web -c blue,magenta \"npm run start -w @trestle/api\" \"npm run start -w @trestle/web\"",
+    "db:generate": "npm run db:generate -w @trestle/api",
+    "db:migrate": "npm run db:migrate -w @trestle/api",
+    "db:seed": "npm run db:seed -w @trestle/api",
+    "db:reset": "npm run db:reset -w @trestle/api",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test -w @trestle/shared && npm run test -w @trestle/api",
+    "test:e2e": "npm run test:e2e -w @trestle/web",
+    "docs:api": "npm run build -w @trestle/api && node --env-file-if-exists=.env apps/api/scripts/api-docs.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  },
+  "overrides": {
+    "mysql2": "^3.26.1",
+    "effect": "^3.22.1"
+  }
+}

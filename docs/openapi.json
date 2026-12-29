@@ -1,0 +1,3289 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "operationId": "HealthController_health",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Is the API up and connected to the database?",
+        "tags": [
+          "System"
+        ]
+      }
+    },
+    "/api/v1/config": {
+      "get": {
+        "operationId": "HealthController_config",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Which optional features are turned on",
+        "tags": [
+          "System"
+        ]
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "operationId": "WorkspacesController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Who I am and which workspaces I belong to",
+        "tags": [
+          "Workspace"
+        ]
+      }
+    },
+    "/api/v1/workspaces": {
+      "post": {
+        "operationId": "WorkspacesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrgDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Set up an organization with its details. I become its founder.",
+        "tags": [
+          "Workspace"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}": {
+      "get": {
+        "operationId": "WorkspacesController_open",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Workspace, my role and everyone in it",
+        "tags": [
+          "Workspace"
+        ]
+      },
+      "patch": {
+        "operationId": "WorkspacesController_update",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOrgDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Change the organization name or details (admin)",
+        "tags": [
+          "Workspace"
+        ]
+      },
+      "delete": {
+        "operationId": "WorkspacesController_remove",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NameDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Delete the workspace and everything in it (admin)",
+        "tags": [
+          "Workspace"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/members": {
+      "get": {
+        "operationId": "MembersController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Everyone in the workspace",
+        "tags": [
+          "People"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/members/{userId}": {
+      "patch": {
+        "operationId": "MembersController_update",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMemberDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Change a role or job title",
+        "tags": [
+          "People"
+        ]
+      },
+      "delete": {
+        "operationId": "MembersController_remove",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Remove someone from the workspace",
+        "tags": [
+          "People"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/invitations": {
+      "get": {
+        "operationId": "MembersController_invitations",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Invitations that are still open",
+        "tags": [
+          "People"
+        ]
+      },
+      "post": {
+        "operationId": "MembersController_invite",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Invite someone by email",
+        "tags": [
+          "People"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/invitations/{id}": {
+      "delete": {
+        "operationId": "MembersController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Cancel an invitation",
+        "tags": [
+          "People"
+        ]
+      }
+    },
+    "/api/v1/invitations/{token}": {
+      "get": {
+        "operationId": "InvitationsController_preview",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "What an invitation link is for",
+        "tags": [
+          "People"
+        ]
+      }
+    },
+    "/api/v1/invitations/{token}/accept": {
+      "post": {
+        "operationId": "InvitationsController_accept",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Join the workspace",
+        "tags": [
+          "People"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/billing": {
+      "get": {
+        "operationId": "BillingController_overview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Plan, seats, storage and invoices (admin)",
+        "tags": [
+          "Billing"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/billing/checkout": {
+      "post": {
+        "operationId": "BillingController_checkout",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Start a payment. Answers with the payment page address.",
+        "tags": [
+          "Billing"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/billing/mock-confirm": {
+      "post": {
+        "operationId": "BillingController_confirm",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Test payments only: finish the test checkout",
+        "tags": [
+          "Billing"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/billing/cancel": {
+      "post": {
+        "operationId": "BillingController_cancel",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Cancel the paid plan",
+        "tags": [
+          "Billing"
+        ]
+      }
+    },
+    "/api/v1/webhooks/{provider}": {
+      "post": {
+        "operationId": "WebhooksController_receive",
+        "parameters": [
+          {
+            "name": "provider",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Payment events from Razorpay or Stripe, checked by signature",
+        "tags": [
+          "Billing"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/projects": {
+      "get": {
+        "operationId": "ProjectsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Projects I can see",
+        "tags": [
+          "Projects"
+        ]
+      },
+      "post": {
+        "operationId": "ProjectsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProjectDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Create a project (manager, admin)",
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/projects/{id}": {
+      "patch": {
+        "operationId": "ProjectsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProjectDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Change a project (its lead, manager, admin)",
+        "tags": [
+          "Projects"
+        ]
+      },
+      "delete": {
+        "operationId": "ProjectsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Delete a project with its tasks, files and chat (manager, admin)",
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/projects/{id}/members": {
+      "post": {
+        "operationId": "ProjectsController_addMember",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddMemberDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Give someone access to the project",
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/projects/{id}/members/{userId}": {
+      "delete": {
+        "operationId": "ProjectsController_removeMember",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Remove someone from the project",
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/projects/members/{userId}": {
+      "patch": {
+        "operationId": "ProjectsController_changeMember",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MemberProjectsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Add someone to and remove them from several projects at once (project lead, manager, admin)",
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/projects/{id}/import": {
+      "post": {
+        "operationId": "ProjectsController_import",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Add up to 500 tasks from a spreadsheet",
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/tasks": {
+      "get": {
+        "operationId": "TasksController_list",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "assigneeId",
+            "required": false,
+            "in": "query",
+            "description": "User id, or \"none-assigned\"",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "TODO",
+                "IN_PROGRESS",
+                "IN_REVIEW",
+                "DONE"
+              ]
+            }
+          },
+          {
+            "name": "priority",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "enum": [
+                0,
+                1,
+                2,
+                3
+              ]
+            }
+          },
+          {
+            "name": "label",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "Planning",
+                "Content",
+                "Design",
+                "Engineering",
+                "Quality",
+                "Research"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Words in the title or a code such as WEB-6",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "number",
+                "title",
+                "status",
+                "assignee",
+                "priority",
+                "due"
+              ]
+            }
+          },
+          {
+            "name": "dir",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 10000,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 500,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Tasks I can see, with filters, sorting and pages",
+        "tags": [
+          "Tasks"
+        ]
+      },
+      "post": {
+        "operationId": "TasksController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTaskDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Create a task (project lead, manager, admin)",
+        "tags": [
+          "Tasks"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/tasks/{id}": {
+      "get": {
+        "operationId": "TasksController_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "One task with steps, comments, files and history",
+        "tags": [
+          "Tasks"
+        ]
+      },
+      "patch": {
+        "operationId": "TasksController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTaskDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Change a task. Assignees may change status and description only.",
+        "tags": [
+          "Tasks"
+        ]
+      },
+      "delete": {
+        "operationId": "TasksController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Delete a task. It can be restored for 30 days.",
+        "tags": [
+          "Tasks"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/tasks/{id}/move": {
+      "post": {
+        "operationId": "TasksController_move",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveTaskDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Move a card to a column and position",
+        "tags": [
+          "Tasks"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/tasks/{id}/restore": {
+      "post": {
+        "operationId": "TasksController_restore",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Bring back a deleted task",
+        "tags": [
+          "Tasks"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/tasks/{id}/steps": {
+      "post": {
+        "operationId": "TasksController_addStep",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StepDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Add a step",
+        "tags": [
+          "Tasks"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/tasks/{id}/steps/{stepId}": {
+      "patch": {
+        "operationId": "TasksController_updateStep",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "stepId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStepDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Tick or rename a step",
+        "tags": [
+          "Tasks"
+        ]
+      },
+      "delete": {
+        "operationId": "TasksController_removeStep",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "stepId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Delete a step",
+        "tags": [
+          "Tasks"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/tasks/{id}/comments": {
+      "post": {
+        "operationId": "TasksController_comment",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Comment. \"@Full Name\" notifies that person.",
+        "tags": [
+          "Tasks"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/tasks/{id}/comments/files": {
+      "post": {
+        "operationId": "TasksController_commentWithFiles",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "body": {
+                    "type": "string"
+                  },
+                  "files": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Comment with files attached (up to 10). The text may be empty when there are files.",
+        "tags": [
+          "Tasks"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/tasks/{id}/comments/{commentId}": {
+      "delete": {
+        "operationId": "TasksController_removeComment",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "commentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Delete a comment",
+        "tags": [
+          "Tasks"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/search": {
+      "get": {
+        "operationId": "SearchController_search",
+        "parameters": [
+          {
+            "name": "q",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Find tasks, projects, people and chat messages",
+        "tags": [
+          "Search"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/filters": {
+      "get": {
+        "operationId": "FiltersController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "My saved filters",
+        "tags": [
+          "Saved filters"
+        ]
+      },
+      "post": {
+        "operationId": "FiltersController_save",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveFilterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Save the current filter",
+        "tags": [
+          "Saved filters"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/filters/{id}": {
+      "delete": {
+        "operationId": "FiltersController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Delete a saved filter",
+        "tags": [
+          "Saved filters"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/channels": {
+      "get": {
+        "operationId": "ChatController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Conversations I can read, with unread counts",
+        "tags": [
+          "Chat"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/channels/direct": {
+      "post": {
+        "operationId": "ChatController_direct",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DirectDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Open a direct conversation with someone",
+        "tags": [
+          "Chat"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/channels/group": {
+      "post": {
+        "operationId": "ChatController_group",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Start a group conversation",
+        "tags": [
+          "Chat"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/channels/{id}/group": {
+      "patch": {
+        "operationId": "ChatController_updateGroup",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateGroupDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Rename a group, add people or take them out",
+        "tags": [
+          "Chat"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/channels/{id}/leave": {
+      "post": {
+        "operationId": "ChatController_leave",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Leave a group. The last person to leave deletes it.",
+        "tags": [
+          "Chat"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/channels/{id}/messages": {
+      "get": {
+        "operationId": "ChatController_messages",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "before",
+            "required": false,
+            "in": "query",
+            "description": "Load messages older than this one",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "thread",
+            "required": false,
+            "in": "query",
+            "description": "Load the thread under this message instead",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Messages of a conversation or one thread, 50 at a time, oldest first",
+        "tags": [
+          "Chat"
+        ]
+      },
+      "post": {
+        "operationId": "ChatController_post",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Send a message",
+        "tags": [
+          "Chat"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/channels/{id}/messages/files": {
+      "post": {
+        "operationId": "ChatController_postFiles",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "body": {
+                    "type": "string"
+                  },
+                  "replyToId": {
+                    "type": "string"
+                  },
+                  "threadId": {
+                    "type": "string"
+                  },
+                  "files": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Send a message with files (up to 10). The text may be empty when there are files.",
+        "tags": [
+          "Chat"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/channels/{id}/files/{fileId}": {
+      "get": {
+        "operationId": "ChatController_file",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "inline",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Download a file sent in a conversation. With ?inline=1, PNG, JPEG, GIF and WebP pictures and voice messages are shown instead.",
+        "tags": [
+          "Chat"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/channels/{id}/messages/{messageId}": {
+      "get": {
+        "operationId": "ChatController_message",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "messageId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "One message",
+        "tags": [
+          "Chat"
+        ]
+      },
+      "patch": {
+        "operationId": "ChatController_edit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "messageId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditMessageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Edit my message",
+        "tags": [
+          "Chat"
+        ]
+      },
+      "delete": {
+        "operationId": "ChatController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "messageId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Remove my message (admins: any message outside direct chats)",
+        "tags": [
+          "Chat"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/channels/{id}/messages/{messageId}/reactions": {
+      "post": {
+        "operationId": "ChatController_react",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "messageId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReactionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Add my reaction, or take it back",
+        "tags": [
+          "Chat"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/channels/{id}/messages/{messageId}/pin": {
+      "put": {
+        "operationId": "ChatController_pin",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "messageId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PinDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Pin or unpin a message",
+        "tags": [
+          "Chat"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/channels/{id}/messages/{messageId}/task": {
+      "put": {
+        "operationId": "ChatController_linkTask",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "messageId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkTaskDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Link the task that was made from a message",
+        "tags": [
+          "Chat"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/channels/{id}/pins": {
+      "get": {
+        "operationId": "ChatController_pins",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Pinned messages, newest pin first",
+        "tags": [
+          "Chat"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/channels/{id}/meeting": {
+      "post": {
+        "operationId": "ChatController_meeting",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Post a link to a new video room",
+        "tags": [
+          "Chat"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/channels/{id}/summary": {
+      "post": {
+        "operationId": "ChatController_summary",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SummaryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Summarize what was said since a moment (needs ANTHROPIC_API_KEY)",
+        "tags": [
+          "Chat"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/channels/{id}/reads": {
+      "get": {
+        "operationId": "ChatController_reads",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "When the other people last read this conversation",
+        "tags": [
+          "Chat"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/channels/{id}/mute": {
+      "put": {
+        "operationId": "ChatController_mute",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MuteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Mute or unmute a conversation for me",
+        "tags": [
+          "Chat"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/channels/{id}/read": {
+      "post": {
+        "operationId": "ChatController_read",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Mark a conversation as read",
+        "tags": [
+          "Chat"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/projects/{id}/files": {
+      "get": {
+        "operationId": "FilesController_list",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Files attached to tasks in a project",
+        "tags": [
+          "Files"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/tasks/{id}/files": {
+      "post": {
+        "operationId": "FilesController_upload",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Attach a file to a task",
+        "tags": [
+          "Files"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/files/{id}": {
+      "get": {
+        "operationId": "FilesController_download",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "inline",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Download a file. With ?inline=1, PNG, JPEG, GIF and WebP pictures are shown instead.",
+        "tags": [
+          "Files"
+        ]
+      },
+      "delete": {
+        "operationId": "FilesController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Delete a file (who added it, or who manages the project)",
+        "tags": [
+          "Files"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/overview": {
+      "get": {
+        "operationId": "InsightsController_overview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "All tasks I can see, in short form",
+        "tags": [
+          "Home and reports"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/activity": {
+      "get": {
+        "operationId": "InsightsController_activity",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Latest activity in my projects",
+        "tags": [
+          "Home and reports"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/reports": {
+      "get": {
+        "operationId": "InsightsController_reports",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Finished work against plan (team lead and up, Pro plan)",
+        "tags": [
+          "Home and reports"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/workload": {
+      "get": {
+        "operationId": "InsightsController_workload",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Open tasks per person and day (team lead and up, Pro plan)",
+        "tags": [
+          "Home and reports"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/export.csv": {
+      "get": {
+        "operationId": "InsightsController_csv",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "All tasks I can see as a CSV file",
+        "tags": [
+          "Home and reports"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/audit": {
+      "get": {
+        "operationId": "InsightsController_audit",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Audit log (admin, Business plan)",
+        "tags": [
+          "Home and reports"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/notifications": {
+      "get": {
+        "operationId": "NotificationsController_list",
+        "parameters": [
+          {
+            "name": "show",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "unread"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "My notifications, newest first",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/notifications/read": {
+      "post": {
+        "operationId": "NotificationsController_read",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Mark some or all as read",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/notifications/settings": {
+      "get": {
+        "operationId": "NotificationsController_prefs",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "What I am told about, and where",
+        "tags": [
+          "Notifications"
+        ]
+      },
+      "patch": {
+        "operationId": "NotificationsController_setPref",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrefBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Turn one notification on or off",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/attendance": {
+      "get": {
+        "operationId": "AttendanceController_list",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "day",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100000,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Clock-in and clock-out times with EOD reports, newest first (own; team leads their people; HR, manager, admin, founder everyone)",
+        "tags": [
+          "Attendance"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/attendance/me": {
+      "get": {
+        "operationId": "AttendanceController_mine",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Am I clocked in?",
+        "tags": [
+          "Attendance"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/attendance/clock-in": {
+      "post": {
+        "operationId": "AttendanceController_clockIn",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Start my working day",
+        "tags": [
+          "Attendance"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/attendance/clock-out": {
+      "post": {
+        "operationId": "AttendanceController_clockOut",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClockOutDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Send my EOD report and end my working day",
+        "tags": [
+          "Attendance"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/attendance/{id}": {
+      "patch": {
+        "operationId": "AttendanceController_correct",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorrectDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Correct anyone's clock-in or clock-out time (HR, admin, founder)",
+        "tags": [
+          "Attendance"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/integrations/slack": {
+      "get": {
+        "operationId": "SlackController_status",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Is Slack connected?",
+        "tags": [
+          "Connected apps"
+        ]
+      },
+      "put": {
+        "operationId": "SlackController_connect",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SlackDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Connect Slack with an incoming webhook",
+        "tags": [
+          "Connected apps"
+        ]
+      },
+      "delete": {
+        "operationId": "SlackController_disconnect",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Disconnect Slack",
+        "tags": [
+          "Connected apps"
+        ]
+      }
+    },
+    "/api/v1/workspaces/{ws}/integrations/slack/test": {
+      "post": {
+        "operationId": "SlackController_test",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Send a test message",
+        "tags": [
+          "Connected apps"
+        ]
+      }
+    },
+    "/api/v1/demo/login": {
+      "post": {
+        "operationId": "DemoController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Open the shared demo as one of the six roles (DEMO_MODE only)",
+        "tags": [
+          "Demo"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Taskmarg API",
+    "description": "Log in with POST /api/auth/sign-in/email. The session travels in a cookie. Errors look like { error: { code, message, fields? } }.",
+    "version": "1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "cookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "taskmarg.session_token"
+      }
+    },
+    "schemas": {
+      "CreateOrgDto": {
+        "type": "object",
+        "properties": {
+          "industry": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "teamSize": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "country": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "website": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 60
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateOrgDto": {
+        "type": "object",
+        "properties": {
+          "industry": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "teamSize": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "country": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "website": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 60
+          }
+        }
+      },
+      "NameDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 60
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateMemberDto": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "EMPLOYEE",
+              "HR",
+              "TEAM_LEAD",
+              "MANAGER",
+              "ADMIN",
+              "FOUNDER"
+            ]
+          },
+          "jobTitle": {
+            "type": "string",
+            "maxLength": 80
+          }
+        }
+      },
+      "InviteDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "EMPLOYEE",
+              "HR",
+              "TEAM_LEAD",
+              "MANAGER",
+              "ADMIN",
+              "FOUNDER"
+            ]
+          },
+          "jobTitle": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "email",
+          "role"
+        ]
+      },
+      "PlanDto": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "type": "string",
+            "enum": [
+              "PRO",
+              "BUSINESS"
+            ]
+          },
+          "yearly": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "plan",
+          "yearly"
+        ]
+      },
+      "CreateProjectDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "about": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "isPrivate": {
+            "type": "boolean"
+          },
+          "color": {
+            "type": "string",
+            "enum": [
+              "#00B3CC",
+              "#00835B",
+              "#FF5FA2",
+              "#FF8A1F",
+              "#7A35E8",
+              "#2733E6",
+              "#9A3412",
+              "#52606D"
+            ]
+          },
+          "template": {
+            "type": "string",
+            "description": "Adds starter tasks",
+            "enum": [
+              "blank",
+              "launch",
+              "client",
+              "sprint"
+            ]
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateProjectDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "about": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "isPrivate": {
+            "type": "boolean"
+          },
+          "color": {
+            "type": "string",
+            "enum": [
+              "#00B3CC",
+              "#00835B",
+              "#FF5FA2",
+              "#FF8A1F",
+              "#7A35E8",
+              "#2733E6",
+              "#9A3412",
+              "#52606D"
+            ]
+          },
+          "leadId": {
+            "type": "string",
+            "description": "Must be a team lead, manager or admin"
+          }
+        }
+      },
+      "AddMemberDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId"
+        ]
+      },
+      "MemberProjectsDto": {
+        "type": "object",
+        "properties": {
+          "add": {
+            "description": "Projects to add the person to",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "remove": {
+            "description": "Projects to remove the person from",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "add",
+          "remove"
+        ]
+      },
+      "ImportRowDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 5000
+          },
+          "status": {
+            "type": "string",
+            "description": "To do, In progress, In review or Done",
+            "maxLength": 20
+          },
+          "priority": {
+            "type": "string",
+            "description": "None, Low, Medium or High",
+            "maxLength": 20
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "assignee": {
+            "type": "string",
+            "description": "Email of someone in the workspace",
+            "format": "email"
+          },
+          "start": {
+            "type": "string",
+            "format": "date"
+          },
+          "due": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "ImportDto": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportRowDto"
+            }
+          }
+        },
+        "required": [
+          "rows"
+        ]
+      },
+      "CreateTaskDto": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "TODO",
+              "IN_PROGRESS",
+              "IN_REVIEW",
+              "DONE"
+            ]
+          },
+          "priority": {
+            "type": "number",
+            "description": "0 none, 1 low, 2 medium, 3 high",
+            "enum": [
+              0,
+              1,
+              2,
+              3
+            ]
+          },
+          "label": {
+            "type": "string",
+            "enum": [
+              "Planning",
+              "Content",
+              "Design",
+              "Engineering",
+              "Quality",
+              "Research"
+            ]
+          },
+          "start": {
+            "type": "string",
+            "format": "date"
+          },
+          "due": {
+            "type": "string",
+            "format": "date"
+          },
+          "assigneeId": {
+            "type": "string",
+            "nullable": true
+          },
+          "dependsOnId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Task in the same project that has to finish first",
+            "format": "uuid"
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "projectId",
+          "title"
+        ]
+      },
+      "UpdateTaskDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "TODO",
+              "IN_PROGRESS",
+              "IN_REVIEW",
+              "DONE"
+            ]
+          },
+          "priority": {
+            "type": "number",
+            "description": "0 none, 1 low, 2 medium, 3 high",
+            "enum": [
+              0,
+              1,
+              2,
+              3
+            ]
+          },
+          "label": {
+            "type": "string",
+            "enum": [
+              "Planning",
+              "Content",
+              "Design",
+              "Engineering",
+              "Quality",
+              "Research"
+            ]
+          },
+          "start": {
+            "type": "string",
+            "format": "date"
+          },
+          "due": {
+            "type": "string",
+            "format": "date"
+          },
+          "assigneeId": {
+            "type": "string",
+            "nullable": true
+          },
+          "dependsOnId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Task in the same project that has to finish first",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "number",
+            "description": "Version you last saw. A newer version answers 409.",
+            "minimum": 1,
+            "maximum": 1000000000
+          }
+        }
+      },
+      "MoveTaskDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "TODO",
+              "IN_PROGRESS",
+              "IN_REVIEW",
+              "DONE"
+            ]
+          },
+          "beforeId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Place it before this task. Leave out for the end of the column.",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "StepDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "UpdateStepDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "done": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CommentDto": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "maxLength": 5000
+          }
+        },
+        "required": [
+          "body"
+        ]
+      },
+      "SaveFilterDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "q": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "assigneeId": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "number",
+            "enum": [
+              0,
+              1,
+              2,
+              3
+            ]
+          },
+          "label": {
+            "type": "string",
+            "enum": [
+              "Planning",
+              "Content",
+              "Design",
+              "Engineering",
+              "Quality",
+              "Research"
+            ]
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "DirectDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId"
+        ]
+      },
+      "GroupDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "userIds": {
+            "description": "User ids of the other people",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "userIds"
+        ]
+      },
+      "UpdateGroupDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "add": {
+            "description": "User ids to add",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "remove": {
+            "description": "User ids to take out (only by the person who runs the group)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "MessageDto": {
+        "type": "object",
+        "properties": {
+          "replyToId": {
+            "type": "string",
+            "description": "Message this one answers, shown as a quote",
+            "format": "uuid"
+          },
+          "threadId": {
+            "type": "string",
+            "description": "Message whose thread this one belongs to",
+            "format": "uuid"
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "required": [
+          "body"
+        ]
+      },
+      "EditMessageDto": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "required": [
+          "body"
+        ]
+      },
+      "ReactionDto": {
+        "type": "object",
+        "properties": {
+          "emoji": {
+            "type": "string",
+            "enum": [
+              "👍",
+              "❤️",
+              "😂",
+              "🎉",
+              "✅",
+              "👀",
+              "🙏",
+              "🚀"
+            ]
+          }
+        },
+        "required": [
+          "emoji"
+        ]
+      },
+      "PinDto": {
+        "type": "object",
+        "properties": {
+          "pinned": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "pinned"
+        ]
+      },
+      "LinkTaskDto": {
+        "type": "object",
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "taskId"
+        ]
+      },
+      "SummaryDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "MuteDto": {
+        "type": "object",
+        "properties": {
+          "muted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "muted"
+        ]
+      },
+      "ReadBody": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "description": "Leave out to mark everything as read",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "PrefBody": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "MENTION",
+              "ASSIGNED",
+              "COMMENT",
+              "REVIEW",
+              "DUE",
+              "DIGEST"
+            ]
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "inApp",
+              "email"
+            ]
+          },
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "channel",
+          "on"
+        ]
+      },
+      "ClockOutDto": {
+        "type": "object",
+        "properties": {
+          "report": {
+            "type": "string",
+            "description": "What was completed today",
+            "maxLength": 5000
+          }
+        },
+        "required": [
+          "report"
+        ]
+      },
+      "CorrectDto": {
+        "type": "object",
+        "properties": {
+          "clockIn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "clockOut": {
+            "type": "string",
+            "description": "Also ends a day that is still open",
+            "format": "date-time"
+          },
+          "day": {
+            "type": "string",
+            "description": "The calendar day it counts for, when the clock-in moves to another day",
+            "format": "date"
+          }
+        }
+      },
+      "SlackDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Incoming webhook address from Slack",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "url"
+        ]
+      },
+      "DemoDto": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "EMPLOYEE",
+              "HR",
+              "TEAM_LEAD",
+              "MANAGER",
+              "ADMIN",
+              "FOUNDER"
+            ]
+          }
+        },
+        "required": [
+          "role"
+        ]
+      }
+    }
+  }
+}

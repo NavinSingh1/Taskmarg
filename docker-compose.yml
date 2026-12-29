@@ -1,0 +1,14 @@
+# Database for local work: docker compose up -d
+# Add "--profile redis" to also start Redis, and set REDIS_URL=redis://localhost:6379 in .env.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: trestle, POSTGRES_PASSWORD: trestle, POSTGRES_DB: trestle }
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["postgres:/var/lib/postgresql/data", "./scripts/test-db.sql:/docker-entrypoint-initdb.d/test-db.sql:ro"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U trestle"], interval: 3s, retries: 20 }
+  redis:
+    image: redis:7-alpine
+    profiles: [redis]
+    ports: ["127.0.0.1:6379:6379"]
+volumes: { postgres: {} }

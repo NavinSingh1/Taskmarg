@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.next/
+.env
+.uploads/
+.outbox/
+apps/api/src/generated/
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+apps/web/e2e/.results/
+apps/web/e2e/.report/
+*.rdb
